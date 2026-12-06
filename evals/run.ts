@@ -7,13 +7,14 @@
 //
 // Writes evals/results/<config name>__<split>.json, then refresh the summary
 // table with: pnpm report
-import { execSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { loadQuestions } from "../src/data.ts";
 import { DATASETS_DIR, RESULTS_DIR, SPLITS_FILE } from "../src/paths.ts";
+import { gitCommit, trackPeakRss } from "../src/provenance.ts";
+import { qdrantMemoryMb } from "../src/qdrant/health.ts";
 import type { Question } from "../src/types.ts";
 import { createRetriever, loadExperiment } from "./experiment.ts";
 import { goldRanks, hitAtK, K_VALUES, mean, percentile, rankedDocIds, recallAtK, reciprocalRank } from "./metrics.ts";
@@ -54,6 +55,7 @@ type PerQuestion = {
 };
 
 const retriever = createRetriever(exp);
+const rss = trackPeakRss();
 const perQuestion: PerQuestion[] = [];
 const started = Date.now();
 for (const q of questions) {
@@ -74,6 +76,8 @@ for (const q of questions) {
   });
   process.stdout.write(`\r${perQuestion.length}/${questions.length} questions`);
 }
+const nodeRssPeakMb = rss.stop();
+const index = (await retriever.describe?.()) ?? {};
 retriever.close?.();
 console.log();
 
@@ -101,15 +105,6 @@ const latencyMs = Object.fromEntries(stages.map((stage) => {
 }));
 
 // Provenance: enough information to reproduce this exact run later.
-function gitCommit(): string {
-  try {
-    const sha = execSync("git rev-parse --short HEAD", { stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
-    const dirty = execSync("git status --porcelain", { stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
-    return dirty ? `${sha}-dirty` : sha;
-  } catch {
-    return "no-commit";
-  }
-}
 const manifestFile = path.join(DATASETS_DIR, `${exp.corpus}.manifest.json`);
 const corpusIdsSha256 = existsSync(manifestFile)
   ? (JSON.parse(await readFile(manifestFile, "utf8")) as { idsSha256: string }).idsSha256
@@ -123,7 +118,12 @@ const result = {
   gitCommit: gitCommit(),
   corpusIdsSha256,
   durationSec: (Date.now() - started) / 1000,
-  costUsd: 0, // paid retrievers (embeddings, rerank) fill this in later phases
+  costUsd: 0, // per-query cost: 0 here, since query vectors come from the cache (their one-off cost is in costs.jsonl)
+  memory: {
+    nodeRssPeakMb, // this eval process (includes the BM25 doc-id map, SQLite page cache, etc.)
+    qdrantMb: exp.retriever.type === "dense" ? qdrantMemoryMb() : null, // Qdrant container, measured after the run
+  },
+  index,
   overall: summarize(perQuestion),
   byType: groupBy(perQuestion, (r) => [r.type]),
   bySource: groupBy(perQuestion, (r) => r.sources),

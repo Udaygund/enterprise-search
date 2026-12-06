@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 import { z } from "zod";
 import type { CorpusName } from "../src/corpus.ts";
 import { openBm25 } from "../src/retrieval/bm25-sqlite.ts";
+import { openDense } from "../src/retrieval/dense.ts";
 import type { Retriever } from "../src/retrieval/types.ts";
 
 const Bm25Config = z.object({
@@ -13,8 +14,18 @@ const Bm25Config = z.object({
   titleWeight: z.number().positive().default(1),
 });
 
-// Later phases add dense, hybrid and rerank configs here.
-const RetrieverConfig = z.discriminatedUnion("type", [Bm25Config]);
+const DenseConfig = z.object({
+  type: z.literal("dense"),
+  chunks: z.enum(["c256", "c512", "c1024"]),
+  dims: z.number().int().positive().max(1536).default(1536),
+  storage: z.enum(["ram", "disk-int8"]).default("ram"),
+  hnswEf: z.number().int().positive().default(128),
+  chunkLimit: z.number().int().positive().default(300), // ~3 chunks per doc for top-100 docs
+  oversampling: z.number().positive().default(2),
+});
+
+// Later phases add hybrid and rerank configs here.
+const RetrieverConfig = z.discriminatedUnion("type", [Bm25Config, DenseConfig]);
 
 export const ExperimentSchema = z.object({
   name: z.string().regex(/^[a-z0-9-]+$/, "use lowercase letters, digits and dashes"),
@@ -34,5 +45,7 @@ export function createRetriever(exp: Experiment): Retriever {
   switch (exp.retriever.type) {
     case "bm25":
       return openBm25(corpus, exp.retriever);
+    case "dense":
+      return openDense(corpus, exp.retriever);
   }
 }

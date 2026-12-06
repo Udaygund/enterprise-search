@@ -1,0 +1,7 @@
+{
+  "name": "dense-c256-d1536-subset16k",
+  "description": "Dense: text-embedding-3-small (1536 dims), c256 chunks with [source] title headers, Qdrant in RAM, 16K subset.",
+  "corpus": "subset-16k",
+  "retriever": { "type": "dense", "chunks": "c256", "dims": 1536, "storage": "ram", "hnswEf": 128, "chunkLimit": 300 },
+  "k": 100
+}

@@ -1,0 +1,7 @@
+{
+  "name": "dense-c1024-d1536-subset5k",
+  "description": "Dense: text-embedding-3-small (1536 dims), c1024 chunks with [source] title headers, Qdrant in RAM, 5K subset.",
+  "corpus": "subset-5k",
+  "retriever": { "type": "dense", "chunks": "c1024", "dims": 1536, "storage": "ram", "hnswEf": 128, "chunkLimit": 300 },
+  "k": 100
+}

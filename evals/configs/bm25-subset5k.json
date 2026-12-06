@@ -1,0 +1,7 @@
+{
+  "name": "bm25-subset5k",
+  "description": "Baseline: BM25 keyword search over whole documents (title + content), SQLite FTS5, Porter stemming, stopwords removed from the query, 5K subset.",
+  "corpus": "subset-5k",
+  "retriever": { "type": "bm25", "tokenizer": "porter", "titleWeight": 1 },
+  "k": 100
+}

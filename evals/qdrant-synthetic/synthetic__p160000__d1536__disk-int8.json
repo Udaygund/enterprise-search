@@ -1,0 +1,29 @@
+{
+  "name": "synthetic__p160000__d1536__disk-int8",
+  "points": 160000,
+  "dims": 1536,
+  "storage": "disk-int8",
+  "hnsw": {
+    "m": 16,
+    "efConstruct": 100
+  },
+  "queryParams": {
+    "limit": 300,
+    "hnswEf": 128
+  },
+  "ranAt": "2026-12-06T19:41:11.940Z",
+  "uploadSec": 135.518,
+  "indexSec": 18.239,
+  "qdrantMemoryMb": {
+    "before": 195.6,
+    "afterIndex": 848,
+    "afterQueries": 697.3
+  },
+  "diskMb": 1248,
+  "rawFloat32Mb": 938,
+  "queryLatencyMs": {
+    "p50": 27.964291999989655,
+    "p95": 55.621042000013404,
+    "p99": 336.3650829999824
+  }
+}

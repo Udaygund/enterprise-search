@@ -1,0 +1,22 @@
+# Qdrant vector database for local development.
+# Start: docker compose up -d     Check: pnpm qdrant:health
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.20.3 # pinned so results are reproducible
+    container_name: enterprise-search-qdrant
+    ports:
+      - "6333:6333" # REST API + dashboard (http://localhost:6333/dashboard)
+      - "6334:6334" # gRPC
+    volumes:
+      # A Docker-managed volume, not a folder bind mount: on macOS, bind mounts go
+      # through a slow file-sharing layer, which hurts on-disk (mmap) vectors.
+      - qdrant_storage:/qdrant/storage
+    environment:
+      QDRANT__TELEMETRY_DISABLED: "true"
+    # This Mac has 8 GB RAM. Capping Qdrant at 3 GB forces the full-corpus index
+    # to prove it works with on-disk vectors + quantization instead of RAM.
+    mem_limit: 3g
+    restart: unless-stopped
+
+volumes:
+  qdrant_storage:

@@ -9,7 +9,7 @@
 //
 // The index is "contentless": it stores only the word index, not the text,
 // which keeps the full-corpus index small. A side table maps row number → doc_id.
-import { existsSync, mkdirSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, statSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { streamCorpus, type CorpusName } from "../corpus.ts";
@@ -97,6 +97,7 @@ export function openBm25(corpus: CorpusName, options: Bm25Options): Retriever {
       const hits = rows.map((r) => ({ docId: docIds[r.rowid]!, score: -r.score }));
       return { hits, timings: { bm25: performance.now() - start } };
     },
+    describe: async () => ({ indexFile: file, diskMb: Math.round(statSync(file).size / 1024 ** 2), docs: docIds.length - 1 }),
     close: () => db.close(),
   };
 }

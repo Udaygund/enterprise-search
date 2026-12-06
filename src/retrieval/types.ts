@@ -14,5 +14,7 @@ export type SearchResult = {
 
 export interface Retriever {
   search(query: string, k: number): Promise<SearchResult>;
+  /** Facts about the index (size on disk, number of points...) for the results file. */
+  describe?(): Promise<Record<string, unknown>>;
   close?(): void;
 }

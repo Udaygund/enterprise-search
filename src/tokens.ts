@@ -3,8 +3,16 @@ import { getEncoding } from "js-tiktoken";
 
 const enc = getEncoding("cl100k_base");
 
-/** Counts tokens. A few documents contain text like "<|endoftext|>"; we count it
- *  as ordinary text (the [] arguments) instead of throwing an error. */
+/** Text → token ids. Special-token text like "<|endoftext|>" is treated as
+ *  ordinary text (the [] arguments) instead of throwing an error. */
+export function encode(text: string): number[] {
+  return enc.encode(text, [], []);
+}
+
+export function decode(tokens: number[]): string {
+  return enc.decode(tokens);
+}
+
 export function countTokens(text: string): number {
-  return enc.encode(text, [], []).length;
+  return encode(text).length;
 }

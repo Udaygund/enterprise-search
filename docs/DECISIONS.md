@@ -53,3 +53,48 @@ Caveat: gold documents are about 1.4% of the subset but only about 0.14% of the 
 - Subset reproducibility was checked by rebuilding from scratch: identical `idsSha256`.
 - Evals run under `caffeinate -i` (`pnpm eval`): an overnight run where the Mac went to sleep produced a fake 15-minute p99.
 - Not yet tuned (the title weight and plain vs Porter are cheap to test later). Phase 4 re-implements BM25 as sparse vectors in Qdrant for hybrid search.
+
+---
+
+## D7. Cumulative subsets 5K ⊂ 16K ⊂ 50K (2026-12-07)
+
+Following Onyx's corpus-scaling method ([blog](https://onyx.app/blog/retrieval-corpus-scaling)): all gold documents, plus a random sample that grows. Each source is shuffled once (seed 42) and each subset takes a longer prefix of that order, so the subsets are nested by construction. `pnpm subsets:check` verifies this and that each contains all 722 gold docs.
+
+| Subset | Docs | Gold share | Tokens (cl100k) |
+|---|---|---|---|
+| 5K | 5,000 | 14.4% | 6,231,021 |
+| 16K | 16,000 | 4.5% | 19,517,862 |
+| 50K | 50,000 | 1.4% | 60,470,977 |
+| full | 511,962 | 0.14% | ~613M (estimated) |
+
+Why nested: every embedding bought for 5K is reused by 16K, 50K and the full run, so each chunk is paid for once.
+
+## D8. Chunking (2026-12-07)
+
+- Line-aware packing: lines (Slack messages, email lines, paragraphs) are packed into a chunk up to the token limit, lines longer than the limit are cut by tokens, and whole trailing lines are repeated as overlap (12.5%).
+- Every chunk starts with a `[source] title` header, with the title cut to its first line and ≤150 chars. **163 of the 50K documents have huge titles** (up to 3,682 chars, mostly Slack, where the start of the thread was stored as the title). Without the cap, a header alone overflowed a 512-token chunk; the chunker's own size check caught it.
+- `<|endoftext|>`-style text is defused (`<| endoftext |>`) before embedding.
+- Candidates: c256 / c512 (Onyx used ≤512) / c1024. Chunk counts on 50K: 306,541 / 156,454 / 84,754.
+
+## D9. Embeddings: text-embedding-3-small, Batch API, cache everything (2026-12-07)
+
+- **Batch API:** 50% cheaper ($0.01 instead of $0.02 per 1M tokens), results within 24 h.
+- **Limits respected by the planner** (`src/embeddings/limits.ts`, unit-tested in `pack.test.ts`): ≤50,000 embedding inputs per batch, ≤50,000 requests, ≤200 MB per file (190 MB used), ≤2,048 inputs and ≤300K tokens per request (1,000 and 250K used), ≤8,192 tokens per input, and each batch ≤ the queued-token limit (20M at the lowest paid tier; `--queue-limit` if higher). The submitter never queues more than the limit across all plans at once.
+- **Persistent cache** (`data/cache/embeddings__text-embedding-3-small.sqlite`): key = SHA-256(model + exact text), value = the full 1536-d vector. Re-planning skips cached texts, so failed or expired batch items are retried automatically and nothing is paid for twice.
+- **Dimensions for free:** the 512-d and 256-d variants are made from the cached 1536-d vectors by truncating and re-normalizing (text-embedding-3 is trained for this; the API's `dimensions` parameter does the same).
+- **Exact cost before paying** (`pnpm embed:plan`), counted after chunking, overlap and headers:
+
+| Chunks | 5K | 16K | 50K (includes the smaller subsets) |
+|---|---|---|---|
+| c256 | 6.83M tok, $0.07 | 21.26M, $0.21 | 65.68M, $0.66 |
+| c512 | 6.71M tok, $0.07 | 20.89M, $0.21 | 64.58M, $0.65 |
+| c1024 | 6.53M tok, $0.07 | 20.34M, $0.20 | 62.85M, $0.63 |
+
+All three chunk sizes on 50K come to about $1.93. The 500 benchmark questions are about 18K tokens (<$0.001).
+- **Safety:** paid commands (`embed:submit`, `embed:queries`) do nothing without `--approve`, check the $5 budget (including batches already in flight) first, and log actual billed tokens to `evals/costs.jsonl`.
+
+## D10. Qdrant setup (2026-12-07)
+
+- `qdrant/qdrant:v1.20.3` pinned in `docker-compose.yml`; a Docker-managed volume (faster than a macOS bind mount for memory-mapped files); the container is capped at 3 GB (Docker Desktop VM: 3.83 GB, 8 CPUs).
+- `pnpm qdrant:health` checks Docker, the container, `/healthz`, `/readyz` and the version; indexing refuses to start unless it passes.
+- Storage modes to compare: `ram` (float32 in RAM) vs `disk-int8` (vectors on disk, int8 copy in RAM, rescoring with the exact vectors). Synthetic scale tests (random vectors, free) measure memory before paying for anything.
