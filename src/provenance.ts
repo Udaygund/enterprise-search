@@ -7,7 +7,7 @@ export function gitCommit(): string {
     const run = (args: string[]) => execFileSync("git", args, { stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
     const sha = run(["rev-parse", "--short", "HEAD"]);
     // Ignore files the eval itself writes, so a clean tree stays clean.
-    const dirty = run(["status", "--porcelain", "--", ".", ":(exclude)evals/results", ":(exclude)evals/RESULTS.md", ":(exclude)evals/costs.jsonl", ":(exclude)evals/index-stats", ":(exclude)evals/embedding-plans", ":(exclude)evals/qdrant-synthetic"]);
+    const dirty = run(["status", "--porcelain", "--untracked-files=no", "--", ".", ":(exclude)evals/results", ":(exclude)evals/RESULTS.md", ":(exclude)evals/costs.jsonl", ":(exclude)evals/index-stats", ":(exclude)evals/embedding-plans", ":(exclude)evals/qdrant-synthetic"]);
     return dirty ? `${sha}-dirty` : sha;
   } catch {
     return "no-commit";
