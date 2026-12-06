@@ -6,7 +6,7 @@
 
 ## 👉 Where I am right now
 
-**Current step:** Phase 3 (chunking + embeddings on the 50K subset, Batch API, embedding cache, under $5). Phases 1 and 2 are done; plan = subset first, then the full corpus (docs/DECISIONS.md D1).
+**Current step:** Phase 3. All the code is built and tested; **waiting for approval to spend** on embeddings (about $1.93 for all three chunk sizes on 5K/16K/50K). Interview prep: `docs/INTERVIEW_GUIDE.md`.
 
 **Waiting on:** OpenAI credits (the account balance is $0, so the warm-up `search.ts` can't run yet) and Docker Desktop being open (for Qdrant).
 
@@ -269,3 +269,4 @@ enterprise-search/
 | 2026-10-25 | Created the project folder and this PROGRESS.md | Warm-up script |
 | 2026-12-03 | Wrote the warm-up and Phase 0 (strict TS setup, config, types, parquet reader, `pnpm explore`); downloaded the dataset; wrote `docs/DATA.md` | Pick the corpus size, add OpenAI credits, start Docker |
 | 2026-12-07 | Phases 1–2: 50K subset (all 722 gold docs + stratified sample, seed 42, 60.5M tokens), 188 dev / 282 test split, eval harness (recall@k, MRR, latency, per type/source), cost ledger with a $5 budget guard, BM25 baseline. Dev recall@10: 86.8% on the subset, 69.8% on the full corpus | Phase 3: verify embedding prices, cost estimate, then Batch API embeddings |
+| 2026-12-07 | Phase 3 built (free parts): 5K/16K subsets (nested), chunker, embedding cache, Batch API planner/submit/collect (gated by --approve), Qdrant v1.20.3 + health check, dense retriever, synthetic memory test (160K × 1536 disk-int8 ≈ 0.7 GB). BM25 on 5K/16K/50K/full: recall@10 92.6/90.6/86.8/69.8%. Wrote docs/INTERVIEW_GUIDE.md | Approve the embedding spend, then embed 5K c512 as a pilot |

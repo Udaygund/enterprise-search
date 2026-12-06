@@ -8,17 +8,23 @@ Document-level retrieval. R@k = recall@k in %, MRR = mean reciprocal rank. Laten
 
 | Experiment | Corpus | n | MRR | R@1 | R@5 | R@10 | R@20 | R@100 | p50 | p95 | p99 | Cost $ | Commit |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| bm25-full | full | 188 | 0.652 | 48.1 | 67.5 | 69.8 | 76.1 | 87.6 | 726 | 1593 | 1984 | 0.00 | no-commit |
-| bm25-subset50k | subset-50k | 188 | 0.797 | 64.4 | 80.5 | 86.8 | 90.2 | 95.4 | 60 | 118 | 161 | 0.00 | no-commit |
+| bm25-full | full | 188 | 0.652 | 48.1 | 67.5 | 69.8 | 76.1 | 87.6 | 800 | 1688 | 2482 | 0.00 | 5a35274 |
+| bm25-subset16k | subset-16k | 188 | 0.840 | 68.7 | 86.3 | 90.6 | 92.6 | 97.3 | 22 | 39 | 56 | 0.00 | 5a35274 |
+| bm25-subset50k | subset-50k | 188 | 0.797 | 64.4 | 80.5 | 86.8 | 90.2 | 95.4 | 67 | 123 | 178 | 0.00 | 5a35274 |
+| bm25-subset5k | subset-5k | 188 | 0.882 | 73.1 | 89.7 | 92.6 | 94.9 | 97.9 | 7 | 13 | 18 | 0.00 | 5a35274 |
 
 ### Recall@10 by question type (dev)
 
 | Experiment | basic | completeness | conflicting_info | constrained | intra_document_reasoning | miscellaneous | project_related | semantic |
 |---|---|---|---|---|---|---|---|---|
 | bm25-full | 80.0 | 59.7 | 81.3 | 83.3 | 93.8 | 100.0 | 62.2 | 42.0 |
+| bm25-subset16k | 95.7 | 72.2 | 93.8 | 100.0 | 100.0 | 100.0 | 94.4 | 78.0 |
 | bm25-subset50k | 90.0 | 66.0 | 93.8 | 100.0 | 100.0 | 100.0 | 90.0 | 74.0 |
+| bm25-subset5k | 97.1 | 72.2 | 100.0 | 100.0 | 100.0 | 100.0 | 95.4 | 82.0 |
 
 ## Experiments
 
 - **bm25-full** (dev, 2026-12-06): Baseline: same BM25 settings as bm25-subset50k, over the full 511,962-document corpus.
+- **bm25-subset16k** (dev, 2026-12-06): Baseline: BM25 keyword search over whole documents (title + content), SQLite FTS5, Porter stemming, stopwords removed from the query, 16K subset.
 - **bm25-subset50k** (dev, 2026-12-06): Baseline: BM25 keyword search over whole documents (title + content), SQLite FTS5, Porter stemming, stopwords removed from the query, 50K subset.
+- **bm25-subset5k** (dev, 2026-12-06): Baseline: BM25 keyword search over whole documents (title + content), SQLite FTS5, Porter stemming, stopwords removed from the query, 5K subset.

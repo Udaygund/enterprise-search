@@ -98,3 +98,14 @@ All three chunk sizes on 50K come to about $1.93. The 500 benchmark questions ar
 - `qdrant/qdrant:v1.20.3` pinned in `docker-compose.yml`; a Docker-managed volume (faster than a macOS bind mount for memory-mapped files); the container is capped at 3 GB (Docker Desktop VM: 3.83 GB, 8 CPUs).
 - `pnpm qdrant:health` checks Docker, the container, `/healthz`, `/readyz` and the version; indexing refuses to start unless it passes.
 - Storage modes to compare: `ram` (float32 in RAM) vs `disk-int8` (vectors on disk, int8 copy in RAM, rescoring with the exact vectors). Synthetic scale tests (random vectors, free) measure memory before paying for anything.
+
+## D11. BM25 baseline across corpus sizes (2026-12-07, commit 5a35274)
+
+| Corpus | Recall@10 | MRR | p50 | p95 | Index on disk |
+|---|---|---|---|---|---|
+| 5K | 92.6% | 0.882 | 7 ms | 13 ms | 17 MB |
+| 16K | 90.6% | 0.840 | 22 ms | 39 ms | 44 MB |
+| 50K | 86.8% | 0.797 | 67 ms | 123 ms | 127 MB |
+| full | 69.8% | 0.652 | 800 ms | 1,688 ms | 1,254 MB |
+
+Semantic questions, recall@10: 82% → 78% → 74% → 42%. Recall decays smoothly with corpus size, as in Onyx's study. This is the bar every paid embedding experiment must beat.
