@@ -1,0 +1,41 @@
+{
+  "name": "enterprise-search",
+  "version": "1.0.0",
+  "description": "Enterprise search: RAG over company documents with cited answers (TypeScript)",
+  "scripts": {
+    "explore": "tsx scripts/explore.ts",
+    "search": "tsx --env-file=.env search.ts",
+    "typecheck": "tsc",
+    "subset": "tsx scripts/make-subset.ts",
+    "split": "tsx scripts/split-questions.ts",
+    "test": "vitest run",
+    "bm25:build": "NODE_OPTIONS=--disable-warning=ExperimentalWarning tsx scripts/build-bm25.ts",
+    "eval": "caffeinate -i env NODE_OPTIONS=--disable-warning=ExperimentalWarning tsx evals/run.ts",
+    "report": "tsx evals/report.ts",
+    "costs": "tsx scripts/costs.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.15.0",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.15.0",
+  "type": "module",
+  "dependencies": {
+    "hyparquet": "^1.34.0",
+    "js-tiktoken": "^1.0.21",
+    "openai": "^7.43.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

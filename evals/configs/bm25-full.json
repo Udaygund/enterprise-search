@@ -1,0 +1,7 @@
+{
+  "name": "bm25-full",
+  "description": "Baseline: same BM25 settings as bm25-subset50k, over the full 511,962-document corpus.",
+  "corpus": "full",
+  "retriever": { "type": "bm25", "tokenizer": "porter", "titleWeight": 1 },
+  "k": 100
+}

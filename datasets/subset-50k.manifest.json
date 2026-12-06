@@ -1,0 +1,75 @@
+{
+  "name": "subset-50k",
+  "dataset": {
+    "repo": "onyx-dot-app/EnterpriseRAG-Bench",
+    "revision": "69916e31c68aa5963c00248fd7f0bc12d04fd235",
+    "totalRows": 511962,
+    "uniqueDocIds": 511958
+  },
+  "method": "all gold docs + stratified (proportional-by-source) seeded random sample of non-gold docs",
+  "seed": 42,
+  "size": 50000,
+  "rows": 50001,
+  "goldDocs": 722,
+  "sampledDocs": 49278,
+  "idsSha256": "22e43526a17e3556f931e8e27ab2a310892b020971f12782d311a6a30f072bef",
+  "tokenizer": "cl100k_base (title + newline + content)",
+  "totalTokens": 60470977,
+  "perSource": {
+    "slack": {
+      "docs": 27601,
+      "gold": 79,
+      "tokens": 23196920,
+      "maxTokens": 3622
+    },
+    "gmail": {
+      "docs": 11753,
+      "gold": 58,
+      "tokens": 22225695,
+      "maxTokens": 3874
+    },
+    "linear": {
+      "docs": 3458,
+      "gold": 60,
+      "tokens": 3830858,
+      "maxTokens": 3861
+    },
+    "google_drive": {
+      "docs": 2477,
+      "gold": 63,
+      "tokens": 4104251,
+      "maxTokens": 4470
+    },
+    "hubspot": {
+      "docs": 1478,
+      "gold": 34,
+      "tokens": 1097714,
+      "maxTokens": 1657
+    },
+    "fireflies": {
+      "docs": 1009,
+      "gold": 31,
+      "tokens": 2834917,
+      "maxTokens": 9436
+    },
+    "github": {
+      "docs": 835,
+      "gold": 65,
+      "tokens": 854445,
+      "maxTokens": 3255
+    },
+    "jira": {
+      "docs": 697,
+      "gold": 119,
+      "tokens": 871727,
+      "maxTokens": 2254
+    },
+    "confluence": {
+      "docs": 693,
+      "gold": 214,
+      "tokens": 1454450,
+      "maxTokens": 5887
+    }
+  },
+  "createdAt": "2026-12-06T18:56:59.109Z"
+}

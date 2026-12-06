@@ -1,0 +1,18 @@
+# dependencies
+node_modules/
+
+# secrets: never commit
+.env
+.env.*
+!.env.example
+
+# big or re-creatable data: datasets, indexes, embedding cache, Qdrant storage
+data/
+.cache/
+qdrant_storage/
+*.sqlite
+*.sqlite-journal
+
+# misc
+evals/results/*.tmp
+.DS_Store
